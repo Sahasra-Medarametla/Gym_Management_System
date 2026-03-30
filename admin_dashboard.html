@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<div class="sidebar">
+<img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+<h3>Admin Panel</h3>
+<hr>
+<a href="admin_dashboard.html">🏠 Dashboard</a>
+<a href="members.html">👥 Members</a>
+<a href="trainers_admin.html">💪 Trainers</a>
+<a href="notifications_admin.html">📢 Notifications</a>
+<a href="analytics.html">📊 BMI Analytics</a>
+</div>
+
+<div class="main">
+
+<div class="topbar">
+<h2>Admin Dashboard</h2>
+<a href="../index.html" class="bottom-btn">Back to Home</a>
+</div>
+
+<div class="cards">
+
+<div class="card-box">
+<h3>Total Members</h3>
+<p id="totalMembers">0</p>
+</div>
+
+<div class="card-box">
+<h3>Trainers Selected</h3>
+<p id="totalTrainers">0</p>
+</div>
+
+<div class="card-box">
+<h3>Active Plans</h3>
+<p id="activePlans">0</p>
+</div>
+
+<div class="card-box">
+<h3>BMI Records</h3>
+<p id="bmiRecords">0</p>
+</div>
+
+<div class="card-box">
+<h3>Total Revenue</h3>
+<p id="totalRevenue">₹0</p>
+</div>
+
+</div>
+
+<h2>💳 Payment History</h2>
+
+<table class="bmi-table">
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Plan</th>
+<th>Amount</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody id="adminPaymentTable"></tbody>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+function loadDashboard(){
+
+let members = JSON.parse(localStorage.getItem("members")) || [];
+let payments = JSON.parse(localStorage.getItem("payments")) || [];
+
+/* COUNTS */
+document.getElementById("totalMembers").innerText = members.length;
+
+let trainers = members.filter(m => m.trainer && m.trainer !== "No Trainer");
+document.getElementById("totalTrainers").innerText = trainers.length;
+
+let plans = members.filter(m => m.plan && m.plan !== "");
+document.getElementById("activePlans").innerText = plans.length;
+
+let bmiCount = members.filter(m => m.bmi && m.bmi !== "").length;
+document.getElementById("bmiRecords").innerText = bmiCount;
+
+let revenue = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+document.getElementById("totalRevenue").innerText = "₹" + revenue;
+
+}
+
+/* PAYMENT TABLE */
+
+function loadPayments(){
+
+let payments = JSON.parse(localStorage.getItem("payments")) || [];
+let members = JSON.parse(localStorage.getItem("members")) || [];
+
+let table = document.getElementById("adminPaymentTable");
+table.innerHTML = "";
+
+payments.forEach(p => {
+
+let user = members.find(m => m.email === p.email);
+
+let row = document.createElement("tr");
+
+row.innerHTML = `
+<td>${user ? user.name : "-"}</td>
+<td>${p.email}</td>
+<td>${p.plan}</td>
+<td>₹${p.amount}</td>
+<td>${p.date}</td>
+`;
+
+table.appendChild(row);
+
+});
+
+}
+
+loadDashboard();
+loadPayments();
+
+</script>
+
+</body>
+</html>

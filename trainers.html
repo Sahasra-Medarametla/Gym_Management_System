@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Select Trainer</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+
+body{
+background:#f4f6f9;
+text-align:center;
+}
+
+.page-title{
+font-size:40px;
+margin-top:40px;
+color:#111;
+}
+
+/* GRID */
+
+.trainer-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:25px;
+max-width:950px;
+margin:40px auto;
+}
+
+/* CARD */
+
+.trainer-card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 6px 15px rgba(0,0,0,0.2);
+transition:0.3s;
+}
+
+.trainer-card:hover{
+transform:translateY(-5px);
+}
+
+/* BUTTON */
+
+.select-btn{
+margin-top:10px;
+padding:10px 20px;
+background:#3b82f6;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+.select-btn:hover{
+background:#2563eb;
+}
+
+/* NO TRAINER CARD */
+
+.no-trainer{
+background:#fef3c7;
+border:2px dashed #f59e0b;
+}
+
+/* BACK BUTTON */
+
+.back-btn{
+display:block;
+width:200px;
+margin:30px auto;
+padding:10px;
+background:#111827;
+color:white;
+border-radius:6px;
+text-decoration:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1 class="page-title">Select Your Trainer</h1>
+
+<!-- ONLY ONE CONTAINER -->
+<div class="trainer-grid" id="trainerContainer"></div>
+
+<a href="user_dashboard.html" class="back-btn">Back to Dashboard</a>
+
+<script>
+
+/* INITIAL TRAINERS */
+
+let trainers = JSON.parse(localStorage.getItem("adminTrainers"));
+
+if(!trainers){
+
+trainers = [
+{name:"John Carter", spec:"Strength Trainer"},
+{name:"Michael Lee", spec:"Cardio Specialist"},
+{name:"Emma Watson", spec:"Yoga Trainer"},
+{name:"David Miller", spec:"CrossFit Trainer"},
+{name:"Sophia Brown", spec:"Weight Loss Coach"}
+];
+
+localStorage.setItem("adminTrainers", JSON.stringify(trainers));
+
+}
+
+/* SELECT TRAINER */
+
+function selectTrainer(name, spec){
+
+let email = localStorage.getItem("currentUser");
+let members = JSON.parse(localStorage.getItem("members")) || [];
+
+members = members.map(m => {
+
+if(m.email === email){
+m.trainerName = name;
+m.trainerSpec = spec;
+m.trainer = (name === "None") ? "No Trainer" : name;
+}
+
+return m;
+
+});
+
+localStorage.setItem("members", JSON.stringify(members));
+
+alert("Trainer Selected");
+
+}
+
+/* LOAD TRAINERS INTO SAME UI */
+
+function loadTrainers(){
+
+let trainers = JSON.parse(localStorage.getItem("adminTrainers")) || [];
+
+let container = document.getElementById("trainerContainer");
+
+container.innerHTML = "";
+
+/* ALL TRAINERS */
+
+trainers.forEach(t => {
+
+let card = document.createElement("div");
+
+card.className = "trainer-card";
+
+card.innerHTML = `
+<h3>${t.name}</h3>
+<p>${t.spec}</p>
+<button class="select-btn" onclick="selectTrainer('${t.name}','${t.spec}')">Select</button>
+`;
+
+container.appendChild(card);
+
+});
+
+/* NO TRAINER (SAME STYLE AS BEFORE) */
+
+let noTrainer = document.createElement("div");
+
+noTrainer.className = "trainer-card no-trainer";
+
+noTrainer.innerHTML = `
+<h3>No Trainer</h3>
+<p>Gym Only Access</p>
+<button class="select-btn" onclick="selectTrainer('None','')">Select</button>
+`;
+
+container.appendChild(noTrainer);
+
+}
+
+loadTrainers();
+
+</script>
+
+</body>
+
+</html>

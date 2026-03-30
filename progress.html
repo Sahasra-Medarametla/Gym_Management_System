@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>Fitness Progress</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+
+body{
+background:#f4f6f9;
+text-align:center;
+}
+
+.page-title{
+font-size:40px;
+margin-top:40px;
+color:#111;
+}
+
+.progress-card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 6px 15px rgba(0,0,0,0.2);
+max-width:350px;
+margin:30px auto;
+}
+
+input, select{
+width:80%;
+padding:10px;
+margin:10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.calculate-btn{
+padding:10px 20px;
+background:#3b82f6;
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+.calculate-btn:hover{
+background:#2563eb;
+}
+
+.result{
+margin-top:15px;
+font-size:18px;
+font-weight:bold;
+}
+
+.back-btn{
+display:block;
+width:200px;
+margin:30px auto;
+padding:10px;
+background:#111827;
+color:white;
+border-radius:6px;
+text-decoration:none;
+}
+
+</style>
+
+</head>
+
+<body class="progress-page">
+
+<h1 class="page-title">Fitness Profile</h1>
+
+<div class="progress-card">
+
+<input type="number" id="height" placeholder="Enter Height (cm)">
+
+<input type="number" id="weight" placeholder="Enter Weight (kg)">
+
+<select id="goal">
+<option value="">Select Fitness Goal</option>
+<option>Weight Loss</option>
+<option>Muscle Gain</option>
+<option>General Fitness</option>
+</select>
+
+<br>
+
+<button class="calculate-btn" onclick="calculateBMI()">Calculate BMI</button>
+
+<div class="result" id="bmiResult"></div>
+
+</div>
+
+<h3>BMI Progress History</h3>
+
+<table class="bmi-table" id="bmiTable">
+<thead>
+<tr>
+<th>Date</th>
+<th>Weight (kg)</th>
+<th>BMI</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+<h3>BMI Progress Chart</h3>
+
+<div class="chart-container">
+<canvas id="bmiChart" height="120"></canvas>
+</div>
+
+<a href="user_dashboard.html" class="back-btn">Back to Dashboard</a>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+let chart;
+
+function calculateBMI(){
+
+let height = document.getElementById("height").value;
+let weight = document.getElementById("weight").value;
+
+if(height=="" || weight==""){
+alert("Please enter height and weight");
+return;
+}
+
+height = height/100;
+
+let bmi = (weight/(height*height)).toFixed(2);
+
+document.getElementById("bmiResult").innerText = "Your BMI: "+bmi;
+
+/* CURRENT USER */
+
+let email = localStorage.getItem("currentUser");
+let members = JSON.parse(localStorage.getItem("members")) || [];
+
+members = members.map(m => {
+
+if(m.email === email){
+
+if(!m.bmiHistory){
+m.bmiHistory = [];
+}
+
+/* PUSH NEW ENTRY */
+m.bmiHistory.push({
+date: new Date().toLocaleDateString(),
+weight: weight,
+bmi: bmi
+});
+
+/* UPDATE CURRENT BMI */
+m.bmi = bmi;
+
+}
+
+return m;
+
+});
+
+localStorage.setItem("members", JSON.stringify(members));
+
+loadBMIHistory();
+
+}
+
+/* LOAD HISTORY */
+
+function loadBMIHistory(){
+
+let email = localStorage.getItem("currentUser");
+let members = JSON.parse(localStorage.getItem("members")) || [];
+
+let user = members.find(m => m.email === email);
+
+/* FIX: ensure history exists */
+let history = user && user.bmiHistory ? user.bmiHistory : [];
+
+let tableBody = document.querySelector("#bmiTable tbody");
+tableBody.innerHTML="";
+
+let dates=[];
+let bmiValues=[];
+
+history.forEach(entry=>{
+
+let row=document.createElement("tr");
+
+row.innerHTML = `
+<td>${entry.date}</td>
+<td>${entry.weight}</td>
+<td>${entry.bmi}</td>
+`;
+
+tableBody.appendChild(row);
+
+dates.push(entry.date);
+bmiValues.push(entry.bmi);
+
+});
+
+/* GRAPH FIX */
+
+if(chart){
+chart.destroy();
+}
+
+if(dates.length === 0){
+return; // no data → no graph
+}
+
+let ctx=document.getElementById("bmiChart").getContext("2d");
+
+chart=new Chart(ctx,{
+type:'line',
+data:{
+labels:dates,
+datasets:[{
+label:'BMI Progress',
+data:bmiValues,
+borderColor:'#3b82f6',
+backgroundColor:'rgba(59,130,246,0.2)',
+borderWidth:3,
+tension:0.3,
+fill:true
+}]
+},
+options:{
+responsive:true,
+scales:{
+y:{beginAtZero:false}
+}
+}
+});
+
+}
+
+/* LOAD ON START */
+
+window.onload = loadBMIHistory;
+
+</script>
+
+</body>
+
+</html>

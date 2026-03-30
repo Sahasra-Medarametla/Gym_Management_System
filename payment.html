@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Payment</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+
+body{
+background:#0f172a;
+color:white;
+font-family:sans-serif;
+}
+
+.payment-container{
+max-width:600px;
+margin:50px auto;
+background:#111827;
+padding:30px;
+border-radius:12px;
+box-shadow:0 8px 25px rgba(0,0,0,0.5);
+}
+
+h2{
+text-align:center;
+margin-bottom:20px;
+}
+
+.methods{
+display:flex;
+justify-content:space-between;
+margin-bottom:20px;
+}
+
+.method{
+flex:1;
+margin:5px;
+padding:15px;
+text-align:center;
+border:1px solid #444;
+border-radius:10px;
+cursor:pointer;
+}
+
+.method.active{
+border:2px solid #f43f5e;
+background:#1f2937;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:10px 0;
+border-radius:6px;
+border:none;
+}
+
+.pay-btn{
+width:100%;
+padding:12px;
+background:#f43f5e;
+border:none;
+color:white;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
+}
+
+.pay-btn:hover{
+background:#e11d48;
+}
+
+.amount{
+margin-top:20px;
+font-size:20px;
+text-align:right;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="payment-container">
+
+<h2>💳 Payment</h2>
+
+<div class="methods">
+<div class="method active">Debit Card</div>
+<div class="method">Credit Card</div>
+<div class="method">UPI</div>
+</div>
+
+<input type="text" placeholder="Card Number">
+<input type="text" placeholder="Card Holder Name">
+
+<div style="display:flex; gap:10px;">
+<input type="text" placeholder="MM/YY">
+<input type="text" placeholder="CVV">
+</div>
+
+<div class="amount" id="amountText">₹0</div>
+
+<br>
+
+<button class="pay-btn" onclick="makePayment()">Pay Now</button>
+
+</div>
+
+<script>
+
+/* GET DATA FROM PLAN PAGE */
+
+let email = localStorage.getItem("currentUser");
+
+let members = JSON.parse(localStorage.getItem("members")) || [];
+
+let user = members.find(m => m.email === email);
+
+/* GET PLAN + PRICE */
+
+let plan = user?.plan || "";
+let base = user?.price ? parseInt(user.price.replace("₹","")) : 0;
+
+/* SHOW AMOUNT */
+
+document.getElementById("amountText").innerText = "Amount: ₹" + base;
+
+/* PAYMENT FUNCTION */
+
+function makePayment(){
+
+
+
+if(base === 0){
+alert("Please select a plan first");
+return;
+}
+
+alert("Payment Successful ✅");
+
+/* SAVE PAYMENT */
+
+let payments = JSON.parse(localStorage.getItem("payments")) || [];
+
+payments.push({
+email: email,
+plan: plan,
+amount: base,
+date: new Date().toLocaleDateString()
+});
+
+localStorage.setItem("payments", JSON.stringify(payments));
+
+/* UPDATE USER */
+
+members = members.map(m=>{
+if(m.email===email){
+m.plan = plan;
+m.price = "₹"+base;
+m.startDate = new Date().toISOString();
+}
+return m;
+});
+
+localStorage.setItem("members", JSON.stringify(members));
+localStorage.setItem("refreshDashboard", "true");
+
+/* REDIRECT */
+
+window.location.href = "user_dashboard.html";
+
+}
+
+</script>
+
+</body>
+
+</html>

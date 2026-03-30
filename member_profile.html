@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Member Profile</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<div class="sidebar">
+
+<img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+
+<h3>Admin Panel</h3>
+
+<hr>
+
+<a href="admin_dashboard.html">🏠 Dashboard</a>
+<a href="members.html">👥 Members</a>
+<a href="trainers_admin.html">💪 Trainers</a>
+<a href="notifications_admin.html">📢 Notifications</a>
+<a href="analytics.html">📊 BMI Analytics</a>
+
+</div>
+
+<div class="main">
+
+<h2>Member Profile</h2>
+
+<div class="section-box">
+
+<p><strong>Name:</strong> <span id="name"></span></p>
+<p><strong>Email:</strong> <span id="email"></span></p>
+<p><strong>Trainer:</strong> <span id="trainer"></span></p>
+<p><strong>Plan:</strong> <span id="plan"></span></p>
+
+</div>
+
+<h3>BMI Progress</h3>
+
+<canvas id="profileChart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+/* GET SELECTED MEMBER */
+
+let member = JSON.parse(localStorage.getItem("selectedMember"));
+
+document.getElementById("name").innerText = member.name;
+document.getElementById("email").innerText = member.email;
+
+document.getElementById("trainer").innerText =
+localStorage.getItem("trainerName") || "Not Selected";
+
+document.getElementById("plan").innerText =
+localStorage.getItem("membershipPlan") || "No Plan";
+
+/* BMI DATA */
+
+let history = JSON.parse(localStorage.getItem("bmiHistory")) || [];
+
+let dates = [];
+let bmiValues = [];
+
+history.forEach(h=>{
+dates.push(h.date);
+bmiValues.push(h.bmi);
+});
+
+const ctx = document.getElementById("profileChart");
+
+new Chart(ctx,{
+type:'line',
+data:{
+labels:dates,
+datasets:[{
+label:'BMI',
+data:bmiValues,
+borderWidth:3
+}]
+}
+});
+
+</script>
+
+</body>
+</html>

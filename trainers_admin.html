@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Trainer Management</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<div class="sidebar">
+
+<img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+
+<h3>Admin Panel</h3>
+
+<hr>
+
+<a href="admin_dashboard.html">🏠 Dashboard</a>
+<a href="members.html">👥 Members</a>
+<a href="trainers_admin.html">💪 Trainers</a>
+<a href="notifications_admin.html">📢 Notifications</a>
+<a href="analytics.html">📊 BMI Analytics</a>
+
+</div>
+
+<div class="main">
+
+<div class="topbar">
+<h2>Trainer Management</h2>
+</div>
+
+<div class="section-box">
+
+<h3>Add Trainer</h3>
+
+<input type="text" id="trainerName" placeholder="Trainer Name">
+<input type="text" id="trainerSpec" placeholder="Specialization">
+
+<button onclick="addTrainer()">Add Trainer</button>
+
+<h3>Trainer List</h3>
+
+<table class="bmi-table">
+
+<thead>
+<tr>
+<th>Name</th>
+<th>Specialization</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="trainerList"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function addTrainer(){
+
+let name = document.getElementById("trainerName").value;
+let spec = document.getElementById("trainerSpec").value;
+
+if(name=="" || spec==""){
+alert("Enter trainer details");
+return;
+}
+
+let trainers = JSON.parse(localStorage.getItem("adminTrainers")) || [];
+
+trainers.push({name,spec});
+
+localStorage.setItem("adminTrainers",JSON.stringify(trainers));
+
+loadTrainers();
+
+}
+
+function loadTrainers(){
+
+let trainers = JSON.parse(localStorage.getItem("adminTrainers")) || [];
+
+let table = document.getElementById("trainerList");
+
+table.innerHTML="";
+
+trainers.forEach((t,index)=>{
+
+let row = document.createElement("tr");
+
+row.innerHTML = `
+<td>${t.name}</td>
+<td>${t.spec}</td>
+<td>
+<button onclick="deleteTrainer(${index})" style="background:red;color:white;border:none;padding:5px 10px;border-radius:5px;">
+Delete
+</button>
+</td>
+`;
+
+table.appendChild(row);
+
+});
+
+}
+
+function deleteTrainer(index){
+
+let trainers = JSON.parse(localStorage.getItem("adminTrainers")) || [];
+
+trainers.splice(index,1);
+
+localStorage.setItem("adminTrainers",JSON.stringify(trainers));
+
+loadTrainers();
+
+}
+
+loadTrainers();
+
+</script>
+
+</body>
+</html>

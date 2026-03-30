@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Notifications</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<div class="sidebar">
+
+<img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+
+<h3>Admin Panel</h3>
+
+<hr>
+
+<a href="admin_dashboard.html">🏠 Dashboard</a>
+<a href="members.html">👥 Members</a>
+<a href="trainers_admin.html">💪 Trainers</a>
+<a href="notifications_admin.html">📢 Notifications</a>
+<a href="analytics.html">📊 BMI Analytics</a>
+
+</div>
+
+<div class="main">
+
+<h2>Send Notification</h2>
+
+<input type="text" id="notificationText" placeholder="Enter message">
+
+<button onclick="sendNotification()">Send</button>
+
+<h3>Notifications Sent</h3>
+
+<ul id="notificationList"></ul>
+
+</div>
+
+</div>
+
+<script>
+
+function sendNotification(){
+
+let text=document.getElementById("notificationText").value;
+
+let notes=JSON.parse(localStorage.getItem("notifications")) || [];
+
+notes.push(text);
+
+localStorage.setItem("notifications",JSON.stringify(notes));
+
+loadNotifications();
+
+}
+
+function loadNotifications(){
+
+let notes=JSON.parse(localStorage.getItem("notifications")) || [];
+
+let list=document.getElementById("notificationList");
+
+list.innerHTML="";
+
+notes.forEach(n=>{
+
+let li=document.createElement("li");
+
+li.innerText=n;
+
+list.appendChild(li);
+
+});
+
+}
+
+loadNotifications();
+
+</script>
+
+</body>
+</html>

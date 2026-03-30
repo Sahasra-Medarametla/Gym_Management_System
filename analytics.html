@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>BMI Analytics</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<div class="sidebar">
+<img src="https://cdn-icons-png.flaticon.com/512/149/149071.png">
+<h3>Admin Panel</h3>
+<hr>
+<a href="admin_dashboard.html">🏠 Dashboard</a>
+<a href="members.html">👥 Members</a>
+<a href="trainers_admin.html">💪 Trainers</a>
+<a href="notifications_admin.html">📢 Notifications</a>
+<a href="analytics.html">📊 BMI Analytics</a>
+</div>
+
+<div class="main">
+
+<h2>BMI Analytics</h2>
+
+<canvas id="adminBMIChart"></canvas>
+
+</div>
+
+</div>
+
+<script>
+
+let members = JSON.parse(localStorage.getItem("members")) || [];
+
+let labels = [];
+let data = [];
+
+members.forEach(m => {
+if(m.bmi){
+labels.push(m.name);
+data.push(m.bmi);
+}
+});
+
+let ctx = document.getElementById("adminBMIChart").getContext("2d");
+
+new Chart(ctx,{
+type:'bar',
+data:{
+labels:labels,
+datasets:[{
+label:'BMI of Members',
+data:data,
+backgroundColor:'#3b82f6'
+}]
+}
+});
+
+</script>
+
+</body>
+</html>

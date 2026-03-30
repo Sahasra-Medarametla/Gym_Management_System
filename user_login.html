@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>User Login</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body class="login-bg" style="background-image:url('https://vigyr.com/wp-content/uploads/2020/01/features-of-best-gym-management-systems-scaled.jpg');">
+
+<div class="login-container">
+
+<div class="login-box">
+
+<h2>User Login</h2>
+
+<input type="text" id="name" placeholder="Enter Name">
+
+<input type="email" id="email" placeholder="Enter Email">
+
+<input type="password" id="password" placeholder="Enter Password">
+
+<button type="button" onclick="loginUser()">Login</button>
+
+<br><br>
+
+<a href="../index.html" class="bottom-btn">Back to Home</a>
+
+</div>
+
+</div>
+
+<script>
+
+function loginUser(){
+
+let name = document.getElementById("name").value;
+let email = document.getElementById("email").value;
+
+if(name=="" || email==""){
+alert("Please enter name and email");
+return;
+}
+
+let members = JSON.parse(localStorage.getItem("members")) || [];
+
+/* CHECK EXISTING USER */
+
+let existingUser = members.find(m => m.email === email);
+
+if(!existingUser){
+
+members.push({
+name: name,
+email: email,
+trainerName: "",
+trainerSpec: "",
+trainer: "",
+plan: "",
+price: "",
+attendance: [],
+bmiHistory:[]
+});
+
+}else{
+existingUser.name = name;
+}
+
+/* SAVE */
+
+localStorage.setItem("members", JSON.stringify(members));
+
+/* SET SESSION */
+
+localStorage.setItem("currentUser", email);
+
+/* REDIRECT */
+
+window.location.href="user_dashboard.html";
+
+}
+
+</script>
+
+</body>
+</html>
